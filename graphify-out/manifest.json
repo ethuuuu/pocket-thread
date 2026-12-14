@@ -1,0 +1,92 @@
+{
+  ".github/workflows/test.yml": {
+    "mtime": 1797235089.3859131,
+    "seen": 1797237212.525422,
+    "ast_hash": "fa67047d805cb42e0af347e88251d7a2",
+    "semantic_hash": "fa67047d805cb42e0af347e88251d7a2"
+  },
+  "lib/brain.js": {
+    "mtime": 1797234848.0953686,
+    "seen": 1797237212.5254242,
+    "ast_hash": "20e3ee75bc4727ad88091597b96d4dde",
+    "semantic_hash": "20e3ee75bc4727ad88091597b96d4dde"
+  },
+  "lib/insights.js": {
+    "mtime": 1797234823.5626824,
+    "seen": 1797237212.5254242,
+    "ast_hash": "76c4686e6e4dc259b2c2a366ede8d2a4",
+    "semantic_hash": "76c4686e6e4dc259b2c2a366ede8d2a4"
+  },
+  "lib/linq.js": {
+    "mtime": 1797234883.5894787,
+    "seen": 1797237212.525425,
+    "ast_hash": "237cb994df1a400bf6da9ce2168bce87",
+    "semantic_hash": "237cb994df1a400bf6da9ce2168bce87"
+  },
+  "lib/parse.js": {
+    "mtime": 1797234809.6980555,
+    "seen": 1797237212.525425,
+    "ast_hash": "f04313e0ec1348269dbf1ed6912a53b3",
+    "semantic_hash": "f04313e0ec1348269dbf1ed6912a53b3"
+  },
+  "lib/store.js": {
+    "mtime": 1797234830.3394504,
+    "seen": 1797237212.525426,
+    "ast_hash": "9c9225f0f025433314e28cc6c8e5458e",
+    "semantic_hash": "9c9225f0f025433314e28cc6c8e5458e"
+  },
+  "package.json": {
+    "mtime": 1797235089.4079833,
+    "seen": 1797237212.5254269,
+    "ast_hash": "764d363c0acddf7da310073190c888da",
+    "semantic_hash": "764d363c0acddf7da310073190c888da"
+  },
+  "public/app.js": {
+    "mtime": 1797235081.04697,
+    "seen": 1797237212.525428,
+    "ast_hash": "69d08d5ceb86fe8227631a732e0b1fd4",
+    "semantic_hash": "69d08d5ceb86fe8227631a732e0b1fd4"
+  },
+  "public/style.css": {
+    "mtime": 1797235070.381199,
+    "seen": 1797237212.525429,
+    "ast_hash": "5805f168a1e53c10a346e9792180a139",
+    "semantic_hash": "5805f168a1e53c10a346e9792180a139"
+  },
+  "server.js": {
+    "mtime": 1797234923.6485438,
+    "seen": 1797237212.525429,
+    "ast_hash": "e853eded0a076cb0daca95efd9402ab9",
+    "semantic_hash": "e853eded0a076cb0daca95efd9402ab9"
+  },
+  "test/brain.test.js": {
+    "mtime": 1797234977.966961,
+    "seen": 1797237212.52543,
+    "ast_hash": "d9e5e9357b66abeb51199d3e439c7283",
+    "semantic_hash": "d9e5e9357b66abeb51199d3e439c7283"
+  },
+  "test/insights.test.js": {
+    "mtime": 1797235099.6264439,
+    "seen": 1797237212.52543,
+    "ast_hash": "944f77a22b91a87bb4bcc5a93abdf504",
+    "semantic_hash": "944f77a22b91a87bb4bcc5a93abdf504"
+  },
+  "test/server.test.js": {
+    "mtime": 1797235054.1143959,
+    "seen": 1797237212.5254312,
+    "ast_hash": "a8878b3624d4e60aa1875ef76bf9849e",
+    "semantic_hash": "a8878b3624d4e60aa1875ef76bf9849e"
+  },
+  "README.md": {
+    "mtime": 1797235139.3767905,
+    "seen": 1797237212.5254312,
+    "ast_hash": "010e6840b13493ad4fce198c7aae9614",
+    "semantic_hash": "010e6840b13493ad4fce198c7aae9614"
+  },
+  "public/index.html": {
+    "mtime": 1797235065.7426116,
+    "seen": 1797237212.5254312,
+    "ast_hash": "9329b61028883cd0f39ddb803f0e7a03",
+    "semantic_hash": "9329b61028883cd0f39ddb803f0e7a03"
+  }
+}

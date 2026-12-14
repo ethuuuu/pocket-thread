@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "public/index.html"
+        ],
+        "createdAt": "2026-12-14T05:32:29.906Z",
+        "reason": "Agent: Playfair Display is explicitly loaded and used only for the headline's editorial emphasis"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "graphify-out/graph.html"
+        ],
+        "createdAt": "2026-12-14T08:23:41.648Z",
+        "reason": "Agent: graph.html is generated graphify visualization output, regenerated on every export; not product UI"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "graphify-out/graph.html"
+        ],
+        "createdAt": "2026-12-14T08:23:41.660Z",
+        "reason": "Agent: graph.html is generated graphify visualization output, regenerated on every export; not product UI"
+      }
+    ]
+  }
+}
