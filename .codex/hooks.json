@@ -1,0 +1,1 @@
+{"hooks":{"UserPromptSubmit":[{"hooks":[{"type":"mcp_tool","server":"merry-shipmas","tool":"ms_notifications","input":{"action":"hook","hook_event":"UserPromptSubmit"},"timeout":10}]}]}}

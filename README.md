@@ -67,6 +67,8 @@ Copy `.env.example` to `.env` and fill it in on the server only:
 
 ## Team workflow (Ethan + Esther)
 
+We build with Codex and plan with Claude Code. Both read `AGENTS.md`, which holds the full project context and agent rules.
+
 Each file has one owner, so parallel work never edits the same lines. `.github/CODEOWNERS` enforces it on PRs.
 
 | Area | Owner | Files |

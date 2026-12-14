@@ -6,7 +6,7 @@ data/
 !.env.example
 .DS_Store
 
-# Agent files are committed while we build (see CLAUDE.md → "Agent files").
+# Agent files are committed while we build (see AGENTS.md → "Agent files").
 # Only their per-person or per-machine parts stay out:
 .claude/settings.local.json
 .impeccable/hook.cache.json
