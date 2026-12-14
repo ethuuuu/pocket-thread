@@ -1,0 +1,3 @@
+# Project-scoped Codex settings. Codex loads these only after you mark this folder as trusted.
+[mcp_servers.merry-shipmas]
+url = "https://app.merryshipmas.com/api/mcp"
