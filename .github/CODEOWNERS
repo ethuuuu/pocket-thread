@@ -1,0 +1,5 @@
+# Each path has one owner, so two people never edit the same file in parallel.
+*                     @ethuuuu
+/public/              @Esther-Stanley
+/lib/insights.js      @Esther-Stanley
+/test/insights.test.js @Esther-Stanley
