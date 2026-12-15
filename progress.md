@@ -7,7 +7,10 @@
 - Updated async conversation handling and tests. `npm test` passes (20 tests).
 - Deployed to Vercel Production. Linq request logs showed the catch-all function missed nested POSTs, so added an explicit `/api/webhooks/linq` function route.
 - CI did not install dependencies before running tests; added `npm ci` to the test workflow.
-- Next: rerun CI, then verify a real Linq START and expense reply.
+- Full runtime audit found Vercel adapters returned before async responses and Linq sends completed. Adapters now await response completion and drain pending sends.
+- Neon event dedupe, chat locking, record updates, and 24-hour event cleanup now run transactionally.
+- `npm ci`, all 20 tests, syntax checks, and production dependency audit pass.
+- Next: deploy the runtime fixes and verify a real Linq START and expense reply.
 
 ## 2026-12-14
 
