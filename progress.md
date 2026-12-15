@@ -18,7 +18,8 @@
 - Reduced Neon round trips for opt-in checks and event processing. Vercel ignored the per-function region setting, so changed the project region and verified the new deployment runs in `sin1`.
 - The latest chat test showed one send taking about 49 seconds while another completed quickly. Reduced each idempotent send attempt timeout from 15 to 5 seconds to bound retries.
 - Production health reports live replies; an unsigned webhook probe reaches signature validation.
-- Next: run tests, deploy the shorter timeout, and check a fresh non-coffee reply's delivery time.
+- Deployed the five-second retry timeout. Production health reports live replies, the webhook route reaches signature validation, and the deployment region is verified as `sin1`.
+- Next: check the delivery time of one fresh non-coffee reply.
 
 ## 2026-12-14
 
