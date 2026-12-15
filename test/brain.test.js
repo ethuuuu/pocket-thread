@@ -93,3 +93,12 @@ test('records and seen IDs survive a restart', async () => {
   assert.match((await restarted.handle({ chatId: 'c', eventId: 'e2', text: 'how much on chai' })).reply, /₹20/);
   assert.equal((fs.statSync(file).mode & 0o777).toString(8), '600');
 });
+
+test('started check uses the store fast path when available', async () => {
+  const brain = createBrain({ store: {
+    async isStarted(chatId) { return chatId === 'active-chat'; },
+    async has() { throw new Error('slow fallback should not run'); },
+  } });
+  assert.equal(await brain.isStarted('active-chat'), true);
+  assert.equal(await brain.isStarted('other-chat'), false);
+});

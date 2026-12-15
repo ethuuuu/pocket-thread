@@ -14,7 +14,9 @@
 - `npm ci`, all 21 tests, syntax checks, and production dependency audit pass.
 - Follow-up production logs showed that the inbound messages were saved, but outbound Linq requests timed out. Added three idempotent send attempts and a 60-second function limit for webhook completion.
 - Added a test that simulates a send timeout and checks the retry reuses its idempotency key.
-- Next: run tests, deploy the send retry, and have both people send one more message to verify replies.
+- Linq history shows 13–42 second gaps before replies appeared. Switched to Linq's message endpoint, which reuses an active chat and returns 202 after queueing.
+- Moved the webhook function to Singapore near Neon and reduced Neon round trips for opt-in checks and event processing.
+- Next: run tests, deploy the faster send path, and check a fresh reply's delivery time.
 
 ## 2026-12-14
 

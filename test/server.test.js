@@ -67,7 +67,8 @@ test('verified iMessage conversation: START, log, follow-up, all replied through
   assert.match(replies[2], /₹500 for what/);
   assert.match(replies[3], /Logged ₹500 for fuel/);
   assert.match(replies[4], /coffee: ₹240 this month/);
-  assert.equal(s.sent[0].url, 'https://api.linqapp.com/api/partner/v3/chats/chat-uuid-a/messages');
+  assert.equal(s.sent[0].url, 'https://api.linqapp.com/api/partner/v3/messages');
+  assert.deepEqual(s.sent[0].body.to, [PHONE]);
   assert.equal(s.sent[0].headers.authorization, 'Bearer test-token');
   assert.equal(s.sent[1].body.message.idempotency_key, 'reply-e2');
 });
@@ -77,7 +78,7 @@ test('older 2025-01-01 payload shape works too', async t => {
   await s.post(inbound2025('START', 'old-1'));
   await s.post(inbound2025('chai 20', 'old-2'));
   assert.match(s.sent[1].body.message.parts[0].value, /Logged ₹20 for chai/);
-  assert.match(s.sent[1].url, /chat-uuid-b/);
+  assert.deepEqual(s.sent[1].body.to, [PHONE]);
 });
 
 test('duplicate webhook delivery replies and tracks only once', async t => {
@@ -99,7 +100,7 @@ test('separate iMessage chats are isolated', async t => {
   await s.post(inbound2026('rent 20000', 'a2', 'chat-A'));
   await s.post(inbound2026('how much on rent?', 'b2', 'chat-B'));
   assert.match(s.sent.at(-1).body.message.parts[0].value, /no rent expenses/);
-  assert.match(s.sent.at(-1).url, /chat-B/);
+  assert.deepEqual(s.sent.at(-1).body.to, [PHONE]);
 });
 
 test('bad, stale, and unsigned webhooks are rejected and nothing is sent', async t => {
@@ -180,7 +181,7 @@ test('Linq send retries a timeout with the same idempotency key', async () => {
     return new Response('{}', { status: 200 });
   };
   try {
-    await linq.sendText({ chatId: 'chat-test', text: 'reply', idempotencyKey: 'reply-event', env: { LINQ_API_TOKEN: 'test-token' } });
+  await linq.sendText({ chatId: 'chat-test', sender: PHONE, text: 'reply', idempotencyKey: 'reply-event', env: { LINQ_API_TOKEN: 'test-token' } });
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -188,6 +189,7 @@ test('Linq send retries a timeout with the same idempotency key', async () => {
   assert.equal(requests[0].url, requests[1].url);
   assert.equal(requests[0].body.message.idempotency_key, 'reply-event');
   assert.equal(requests[1].body.message.idempotency_key, 'reply-event');
+  assert.deepEqual(requests[1].body.to, [PHONE]);
 });
 
 test('companion API: health, five redacted turns, web brain test, START link', async t => {

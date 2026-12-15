@@ -61,7 +61,7 @@ function createApp({ env = process.env, now, store: suppliedStore } = {}) {
     const reply = live() && (result.wasStarted || result.started);
     addTurn('linq', msg.chatId, result.intent, reply);
     respond(res, 200, { accepted: true, duplicate: false, replied: reply }); // ack fast, then send
-    if (reply) background(linq.sendText({ chatId: msg.chatId, text: result.reply, idempotencyKey: `reply-${eventId}`, env }));
+    if (reply) background(linq.sendText({ chatId: msg.chatId, sender: msg.sender, text: result.reply, idempotencyKey: `reply-${eventId}`, env }));
     background(linq.trackInbound({ sender: msg.sender, env }));
   }
 

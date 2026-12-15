@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/webhooks/linq.js": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "regions": ["sin1"]
     },
     "api/[...path].js": {
       "maxDuration": 60

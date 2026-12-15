@@ -62,7 +62,7 @@ Contract rule: **add fields, never rename or remove them.** A breaking change go
 
 ## Linq integration (verified against the docs on 2026-12-14)
 
-- API base: `https://api.linqapp.com/api/partner/v3`. Send with `POST /chats/{chatId}/messages`, body `{message: {parts: [{type: "text", value}], idempotency_key}}` and header `Authorization: Bearer $LINQ_API_TOKEN`.
+- API base: `https://api.linqapp.com/api/partner/v3`. Replies use `POST /messages` with `to: [sender]` and `message: {parts: [{type: "text", value}], idempotency_key}`. Linq reuses an active matching chat and returns 202 after queueing. The chat-specific endpoint remains a fallback when no sender handle is available. Use header `Authorization: Bearer $LINQ_API_TOKEN`.
 - Webhooks follow Standard Webhooks. Headers are `webhook-id`, `webhook-timestamp` and `webhook-signature` (`v1,<base64>`). The signature is HMAC-SHA256 over `{id}.{timestamp}.{rawBody}`, keyed with the base64-decoded `whsec_` secret. Reject anything older than 5 minutes, and use a constant-time compare.
 - Linq retries failed deliveries for up to 1 hour, so dedupe by `event_id`. Seen IDs persist for 24 hours.
 - Both payload versions are supported: `2026-02-03` (`data.chat.id`, `data.sender_handle`, `data.parts`) and `2025-01-01` (`data.chat_id`, `data.from`, `data.message.parts`).
