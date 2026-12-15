@@ -31,7 +31,7 @@ Commands the bot understands: `coffee 240`, `spent ₹1,200 on groceries`, `paid
 
 ## Architecture
 
-Plain Node.js 22+, no dependencies and no build step. `npm test` runs `node --test` (offline, about 20 tests). `npm start` serves on port 3000 and reads `.env` if present.
+Plain Node.js 22+ with the `pg` PostgreSQL client for Neon persistence, and no build step. `npm test` runs `node --test` (offline). `npm start` serves on port 3000 and reads `.env` if present.
 
 | File | Role | Owner |
 |---|---|---|
@@ -39,7 +39,7 @@ Plain Node.js 22+, no dependencies and no build step. `npm test` runs `node --te
 | `lib/linq.js` | `verifyWebhook`, `parseInbound`, `sendText`, `trackInbound` | Ethan |
 | `lib/brain.js` | `createBrain({store, now})`: one text in, one reply out. Handles dedupe, START/STOP, and the pending "for what?" follow-up | Ethan |
 | `lib/parse.js` | `parse(text)` → `{type, ...}` intent. Pure | Ethan |
-| `lib/store.js` | `createStore(file)`: per-chat records and seen event IDs in one JSON file, with atomic writes and mode 0600 | Ethan |
+| `lib/store.js` | Local JSON storage plus Neon PostgreSQL storage for per-chat records and seen event IDs | Ethan |
 | `lib/insights.js` | Pure money math: `itemKey, inr, itemStats, recurringTotals, summary, monthKey` | Esther |
 | `public/*` | Companion page plus web demo (simulation): `index.html`, `app.js`, `style.css` | Esther |
 | `test/brain.test.js`, `test/server.test.js` | Ethan's tests | Ethan |
@@ -70,6 +70,8 @@ Contract rule: **add fields, never rename or remove them.** A breaking change go
 - **Prize rule:** the Linq prize needs a working Linq integration that completes the task in iMessage. A web simulation alone doesn't qualify.
 
 ## How we work (git)
+
+- After each work session that changes files, update `progress.md` with the date, summary, and next step. Update this file too when project facts or working instructions change.
 
 1. `main` is protected. It needs a PR and a passing `test` check, and force-pushes are blocked. Never commit to main directly.
 2. Branch as `ethan/<topic>` or `esther/<topic>`. Keep branches small and under a day old, with one topic each.

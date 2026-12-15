@@ -9,8 +9,10 @@
 - CI did not install dependencies before running tests; added `npm ci` to the test workflow.
 - Full runtime audit found Vercel adapters returned before async responses and Linq sends completed. Adapters now await response completion and drain pending sends.
 - Neon event dedupe, chat locking, record updates, and 24-hour event cleanup now run transactionally.
-- `npm ci`, all 20 tests, syntax checks, and production dependency audit pass.
-- Next: deploy the runtime fixes and verify a real Linq START and expense reply.
+- Changed unexpected webhook/storage failures to return a generic 500 so Linq can retry; malformed requests still return 4xx. Added a regression test.
+- Updated the architecture note to include the PostgreSQL client.
+- `npm ci`, all 21 tests, syntax checks, and production dependency audit pass.
+- Next: deploy the retryable error-path change and verify a real Linq START and expense reply.
 
 ## 2026-12-14
 

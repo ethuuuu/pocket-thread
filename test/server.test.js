@@ -24,7 +24,7 @@ const inbound2025 = (text, eventId, chatId = 'chat-uuid-b') => JSON.stringify({
   data: { chat_id: chatId, from: PHONE, is_from_me: false, is_group: false, message: { parts: [{ type: 'text', value: text }] } },
 });
 
-async function boot(envOverrides = {}, { trackingFails = false } = {}) {
+async function boot(envOverrides = {}, { trackingFails = false, store } = {}) {
   const env = {
     LINQ_WEBHOOK_SECRET: SECRET, LINQ_API_TOKEN: 'test-token', REAL_REPLIES_ENABLED: 'true',
     MS_INGEST_KEY: 'ms-test-key', MS_INGEST_URL: 'https://ingest.invalid/track',
@@ -40,7 +40,7 @@ async function boot(envOverrides = {}, { trackingFails = false } = {}) {
   };
   console.error = (...a) => logs.push(a.join(' '));
   console.log = (...a) => logs.push(a.join(' '));
-  const app = createApp({ env });
+  const app = createApp({ env, store });
   await new Promise(r => app.server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${app.server.address().port}`;
   const post = async (body, headers = sign(body)) => {
@@ -111,6 +111,18 @@ test('bad, stale, and unsigned webhooks are rejected and nothing is sent', async
   assert.equal((await s.post(body.replace('START', 'START!'), sign(body))).status, 401);
   assert.equal(s.sent.length, 0);
   assert.equal(s.tracked.length, 0);
+});
+
+test('storage failures return 500 so Linq can retry without exposing details', async t => {
+  const store = {
+    async has() { throw new Error('database unavailable with private details'); },
+  };
+  const s = await boot({}, { store }); t.after(s.close);
+  const response = await s.post(inbound2026('coffee 240', 'db-failure'));
+  assert.equal(response.status, 500);
+  assert.deepEqual(response.json, { error: 'internal_error' });
+  assert.equal(s.sent.length, 0);
+  assert.ok(!JSON.stringify(response).includes('private details'));
 });
 
 test('replies stay off until START, and until the owner enables them', async t => {

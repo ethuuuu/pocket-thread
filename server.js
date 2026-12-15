@@ -10,8 +10,8 @@ const linq = require('./lib/linq');
 const publicDir = path.join(__dirname, 'public');
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
 
-function createApp({ env = process.env, now } = {}) {
-  const persistentStore = env.DATABASE_URL ? createNeonStore(env.DATABASE_URL) : createStore(env.DATA_FILE || path.join(__dirname, 'data', 'store.json'));
+function createApp({ env = process.env, now, store: suppliedStore } = {}) {
+  const persistentStore = suppliedStore || (env.DATABASE_URL ? createNeonStore(env.DATABASE_URL) : createStore(env.DATA_FILE || path.join(__dirname, 'data', 'store.json')));
   const brain = createBrain({ store: persistentStore, now });
   const webBrain = createBrain({ store: createStore(null), now }); // public web test never touches real records
   const turns = [];
@@ -94,7 +94,9 @@ function createApp({ env = process.env, now } = {}) {
       return respond(res, 404, { error: 'not_found' });
     } catch (err) {
       if (res.headersSent) return;
-      return respond(res, err.message === 'too_large' ? 413 : 400, { error: 'bad_request' });
+      if (err.message === 'too_large') return respond(res, 413, { error: 'bad_request' });
+      if (err instanceof SyntaxError) return respond(res, 400, { error: 'bad_request' });
+      return respond(res, 500, { error: 'internal_error' });
     }
   });
 
