@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { createApp } = require('../server');
+const linq = require('../lib/linq');
 
 const SECRET = `whsec_${Buffer.from('test-secret-key-bytes-0123456789').toString('base64')}`;
 const PHONE = '+15550001234'; // sample number
@@ -168,6 +169,25 @@ test('a Linq send failure is logged without phone numbers or message text', asyn
   assert.equal((await s.post(inbound2026('START', 'f1'))).status, 200);
   assert.ok(s.logs.some(l => l.includes('linq_send_503')));
   for (const l of s.logs) assert.ok(!l.includes('5550001234') && !l.includes('START') && !l.includes('chat-uuid'));
+});
+
+test('Linq send retries a timeout with the same idempotency key', async () => {
+  const originalFetch = globalThis.fetch;
+  const requests = [];
+  globalThis.fetch = async (url, init) => {
+    requests.push({ url: String(url), body: JSON.parse(init.body) });
+    if (requests.length === 1) throw Object.assign(new Error('timed out'), { name: 'TimeoutError' });
+    return new Response('{}', { status: 200 });
+  };
+  try {
+    await linq.sendText({ chatId: 'chat-test', text: 'reply', idempotencyKey: 'reply-event', env: { LINQ_API_TOKEN: 'test-token' } });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].url, requests[1].url);
+  assert.equal(requests[0].body.message.idempotency_key, 'reply-event');
+  assert.equal(requests[1].body.message.idempotency_key, 'reply-event');
 });
 
 test('companion API: health, five redacted turns, web brain test, START link', async t => {

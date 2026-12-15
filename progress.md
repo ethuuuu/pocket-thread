@@ -12,7 +12,9 @@
 - Changed unexpected webhook/storage failures to return a generic 500 so Linq can retry; malformed requests still return 4xx. Added a regression test.
 - Updated the architecture note to include the PostgreSQL client.
 - `npm ci`, all 21 tests, syntax checks, and production dependency audit pass.
-- Next: deploy the retryable error-path change and verify a real Linq START and expense reply.
+- Follow-up production logs showed that the inbound messages were saved, but outbound Linq requests timed out. Added three idempotent send attempts and a 60-second function limit for webhook completion.
+- Added a test that simulates a send timeout and checks the retry reuses its idempotency key.
+- Next: run tests, deploy the send retry, and have both people send one more message to verify replies.
 
 ## 2026-12-14
 
