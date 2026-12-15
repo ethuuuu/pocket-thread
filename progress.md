@@ -1,0 +1,20 @@
+# Progress
+
+## 2026-12-15
+
+- Added Neon-backed persistence for chat records and webhook event IDs. The `pocket-thread` Neon project is connected to Vercel Production through `DATABASE_URL`.
+- Added PostgreSQL client and kept local JSON storage for development and tests.
+- Updated async conversation handling and tests. `npm test` passes (20 tests).
+- Next: deploy the feature branch to Vercel, then verify a real Linq START and expense reply.
+
+## 2026-12-14
+
+- Merry Shipmas tools are available in this Codex session after project connection and sign-in.
+- Ethan confirmed `Pocket Thread` as the Merry Shipmas project. Merry Shipmas saved `pocket-thread` as the active project.
+- Deployed the companion page to Vercel at `https://pocket-thread.vercel.app`. The page and `/api/health` both returned HTTP 200; the app is in simulation mode and has no Linq credentials or webhook secret configured.
+- Added `api/[...path].js` as the Vercel adapter. The Vercel project uses the Other preset, serves `public/`, and has deployment access protection off so visitors can open it.
+- Prepared the URL update for the Merry Shipmas project. It needs Ethan's confirmation before it is saved.
+- The local Git metadata is read-only here, so the requested feature branch could not be created. No deployment files were committed or pushed.
+- Created this file and updated `AGENTS.md` to require a progress entry after file changes.
+
+Next: confirm saving the Vercel URL in Merry Shipmas. Then set up Linq credentials, the webhook URL, and a real iMessage test.

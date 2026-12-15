@@ -4,14 +4,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { createBrain } = require('./lib/brain');
-const { createStore } = require('./lib/store');
+const { createStore, createNeonStore } = require('./lib/store');
 const linq = require('./lib/linq');
 
 const publicDir = path.join(__dirname, 'public');
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
 
 function createApp({ env = process.env, now } = {}) {
-  const brain = createBrain({ store: createStore(env.DATA_FILE || path.join(__dirname, 'data', 'store.json')), now });
+  const persistentStore = env.DATABASE_URL ? createNeonStore(env.DATABASE_URL) : createStore(env.DATA_FILE || path.join(__dirname, 'data', 'store.json'));
+  const brain = createBrain({ store: persistentStore, now });
   const webBrain = createBrain({ store: createStore(null), now }); // public web test never touches real records
   const turns = [];
   const inflight = new Set();
@@ -49,12 +50,12 @@ function createApp({ env = process.env, now } = {}) {
 
     // Before START, only START is processed: nothing is stored or replied for chats that haven't opted in.
     const isStart = /^start$/i.test(msg.text.trim());
-    if (!brain.isStarted(msg.chatId) && !isStart) {
-      const fresh = brain.markSeen(eventId);
+    if (!(await brain.isStarted(msg.chatId)) && !isStart) {
+      const fresh = await brain.markSeen(eventId);
       if (fresh) { background(linq.trackInbound({ sender: msg.sender, env })); addTurn('linq', msg.chatId, 'not_started', false); }
       return respond(res, 200, { accepted: true, duplicate: !fresh, replied: false });
     }
-    const result = brain.handle({ chatId: msg.chatId, eventId, text: msg.text });
+    const result = await brain.handle({ chatId: msg.chatId, eventId, text: msg.text });
     if (result.duplicate) return respond(res, 200, { accepted: true, duplicate: true, replied: false });
 
     const reply = live() && (result.wasStarted || result.started);
@@ -79,7 +80,7 @@ function createApp({ env = process.env, now } = {}) {
         const body = JSON.parse(await readBody(req, 8 * 1024));
         const text = String(body.text || '').slice(0, 500);
         const chatId = `web:${/^[\w-]{1,40}$/.test(body.chatId) ? body.chatId : 'demo'}`;
-        const r = webBrain.handle({ chatId, text });
+        const r = await webBrain.handle({ chatId, text });
         addTurn('web', chatId, r.intent, true);
         return respond(res, 200, { reply: r.reply, intent: r.intent, simulation: true });
       }
