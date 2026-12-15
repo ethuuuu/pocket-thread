@@ -16,7 +16,8 @@
 - Added a test that simulates a send timeout and checks the retry reuses its idempotency key.
 - Linq history shows 13–42 second gaps before replies appeared. Switched to Linq's message endpoint, which reuses an active chat and returns 202 after queueing.
 - Moved the webhook function to Singapore near Neon and reduced Neon round trips for opt-in checks and event processing.
-- Next: run tests, deploy the faster send path, and check a fresh reply's delivery time.
+- Deployed the faster send path to Vercel Production. Health reports live replies; an unsigned webhook probe reaches signature validation.
+- Next: have a user send one short non-coffee message and check that Linq's queued send arrives promptly.
 
 ## 2026-12-14
 
