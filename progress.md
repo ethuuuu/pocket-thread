@@ -15,9 +15,10 @@
 - Follow-up production logs showed that the inbound messages were saved, but outbound Linq requests timed out. Added three idempotent send attempts and a 60-second function limit for webhook completion.
 - Added a test that simulates a send timeout and checks the retry reuses its idempotency key.
 - Linq history shows 13–42 second gaps before replies appeared. Switched to Linq's message endpoint, which reuses an active chat and returns 202 after queueing.
-- Moved the webhook function to Singapore near Neon and reduced Neon round trips for opt-in checks and event processing.
-- Deployed the faster send path to Vercel Production. Health reports live replies; an unsigned webhook probe reaches signature validation.
-- Next: have a user send one short non-coffee message and check that Linq's queued send arrives promptly.
+- Reduced Neon round trips for opt-in checks and event processing. Vercel ignored the per-function region setting, so changed the project region and verified the new deployment runs in `sin1`.
+- The latest chat test showed one send taking about 49 seconds while another completed quickly. Reduced each idempotent send attempt timeout from 15 to 5 seconds to bound retries.
+- Production health reports live replies; an unsigned webhook probe reaches signature validation.
+- Next: run tests, deploy the shorter timeout, and check a fresh non-coffee reply's delivery time.
 
 ## 2026-12-14
 
