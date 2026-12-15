@@ -5,7 +5,8 @@
 - Added Neon-backed persistence for chat records and webhook event IDs. The `pocket-thread` Neon project is connected to Vercel Production through `DATABASE_URL`.
 - Added PostgreSQL client and kept local JSON storage for development and tests.
 - Updated async conversation handling and tests. `npm test` passes (20 tests).
-- Next: deploy the feature branch to Vercel, then verify a real Linq START and expense reply.
+- Deployed to Vercel Production. Linq request logs showed the catch-all function missed nested POSTs, so added an explicit `/api/webhooks/linq` function route.
+- Next: deploy the explicit route, then verify a real Linq START and expense reply.
 
 ## 2026-12-14
 
