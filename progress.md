@@ -6,7 +6,8 @@
 - Added PostgreSQL client and kept local JSON storage for development and tests.
 - Updated async conversation handling and tests. `npm test` passes (20 tests).
 - Deployed to Vercel Production. Linq request logs showed the catch-all function missed nested POSTs, so added an explicit `/api/webhooks/linq` function route.
-- Next: deploy the explicit route, then verify a real Linq START and expense reply.
+- CI did not install dependencies before running tests; added `npm ci` to the test workflow.
+- Next: rerun CI, then verify a real Linq START and expense reply.
 
 ## 2026-12-14
 
