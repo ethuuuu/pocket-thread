@@ -5,6 +5,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { createBrain } = require('./lib/brain');
 const { createStore, createNeonStore } = require('./lib/store');
+const { createNebius } = require('./lib/nebius');
 const linq = require('./lib/linq');
 
 const publicDir = path.join(__dirname, 'public');
@@ -12,8 +13,9 @@ const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=u
 
 function createApp({ env = process.env, now, store: suppliedStore } = {}) {
   const persistentStore = suppliedStore || (env.DATABASE_URL ? createNeonStore(env.DATABASE_URL) : createStore(env.DATA_FILE || path.join(__dirname, 'data', 'store.json')));
-  const brain = createBrain({ store: persistentStore, now });
-  const webBrain = createBrain({ store: createStore(null), now }); // public web test never touches real records
+  const nebius = createNebius({ env });
+  const brain = createBrain({ store: persistentStore, now, resolveIntent: nebius.resolve, nebiusEnabled: nebius.configured });
+  const webBrain = createBrain({ store: createStore(null), now, resolveIntent: nebius.resolve, nebiusEnabled: nebius.configured }); // public web test never touches real records
   const turns = [];
   const inflight = new Set();
   const live = () => env.REAL_REPLIES_ENABLED === 'true' && Boolean(env.LINQ_API_TOKEN);
@@ -69,12 +71,17 @@ function createApp({ env = process.env, now, store: suppliedStore } = {}) {
     const url = new URL(req.url, 'http://localhost');
     try {
       if (req.method === 'GET' && url.pathname === '/api/health') {
-        return respond(res, 200, { ok: true, service: 'pocket-thread', mode: live() ? 'live-replies' : 'simulation', linqConfigured: Boolean(env.LINQ_API_TOKEN), webhookConfigured: Boolean(env.LINQ_WEBHOOK_SECRET), trackingConfigured: Boolean(env.MS_INGEST_KEY && env.MS_INGEST_URL) });
+        return respond(res, 200, { ok: true, service: 'pocket-thread', mode: live() ? 'live-replies' : 'simulation', linqConfigured: Boolean(env.LINQ_API_TOKEN), webhookConfigured: Boolean(env.LINQ_WEBHOOK_SECRET), trackingConfigured: Boolean(env.MS_INGEST_KEY && env.MS_INGEST_URL), nebiusConfigured: nebius.configured });
       }
       if (req.method === 'GET' && url.pathname === '/api/turns') return respond(res, 200, { turns: turns.slice(-5) });
       if (req.method === 'GET' && url.pathname === '/api/public-config') {
         const n = (env.LINQ_LINE_NUMBER || '').replace(/[^\d+]/g, '');
         return respond(res, 200, { startUrl: n ? `sms:${n}&body=START` : null });
+      }
+      if (req.method === 'GET' && url.pathname === '/api/demo/spending') {
+        const id = url.searchParams.get('chatId') || '';
+        if (!/^b-[a-z0-9]{1,16}$/.test(id)) return respond(res, 400, { error: 'bad_request' });
+        return respond(res, 200, await webBrain.spendingTrend(`web:${id}`));
       }
       if (req.method === 'POST' && url.pathname === '/api/brain') {
         const body = JSON.parse(await readBody(req, 8 * 1024));
@@ -82,7 +89,7 @@ function createApp({ env = process.env, now, store: suppliedStore } = {}) {
         const chatId = `web:${/^[\w-]{1,40}$/.test(body.chatId) ? body.chatId : 'demo'}`;
         const r = await webBrain.handle({ chatId, text });
         addTurn('web', chatId, r.intent, true);
-        return respond(res, 200, { reply: r.reply, intent: r.intent, simulation: true });
+        return respond(res, 200, { reply: r.reply, intent: r.intent, simulation: true, ai: r.ai || null });
       }
       if (req.method === 'POST' && url.pathname === '/api/webhooks/linq') return await onWebhook(req, res);
       if (req.method === 'GET') {

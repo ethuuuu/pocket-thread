@@ -1,1 +1,28 @@
-{"hooks":{"UserPromptSubmit":[{"hooks":[{"type":"mcp_tool","server":"merry-shipmas","tool":"ms_notifications","input":{"action":"hook","hook_event":"UserPromptSubmit"},"timeout":10}]}]}}
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "merry-shipmas",
+            "tool": "ms_notifications",
+            "input": { "action": "hook", "hook_event": "UserPromptSubmit" },
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"/Users/ethanjoseph/.merry-shipmas/wake.mjs\" --codex",
+            "timeout": 3600
+          }
+        ]
+      }
+    ]
+  }
+}

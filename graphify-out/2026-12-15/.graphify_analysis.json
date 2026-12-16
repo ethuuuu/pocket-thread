@@ -1,0 +1,335 @@
+{
+  "communities": {
+    "0": [
+      "lib_store",
+      "lib_store_createneonstore",
+      "lib_store_createstore",
+      "lib_store_fs",
+      "lib_store_path",
+      "lib_store_pool",
+      "ref_node_fs",
+      "ref_node_http",
+      "ref_node_os",
+      "ref_node_path",
+      "server",
+      "server_crypto",
+      "server_fs",
+      "server_http",
+      "server_mime",
+      "server_path",
+      "server_publicdir",
+      "test_brain_test",
+      "test_brain_test_assert",
+      "test_brain_test_fs",
+      "test_brain_test_has",
+      "test_brain_test_isstarted",
+      "test_brain_test_os",
+      "test_brain_test_path",
+      "test_brain_test_setup",
+      "test_brain_test_test"
+    ],
+    "1": [
+      "lib_brain_createbrain",
+      "lib_brain_createbrain_explicitamount",
+      "lib_brain_createbrain_logexpense",
+      "lib_brain_createbrain_respond",
+      "lib_insights",
+      "lib_insights_inr",
+      "lib_insights_itemkey",
+      "lib_insights_itemstats",
+      "lib_insights_median",
+      "lib_insights_monthfmt",
+      "lib_insights_monthkey",
+      "lib_insights_monthname",
+      "lib_insights_recurringtotals",
+      "lib_insights_summary",
+      "lib_insights_tomonthly",
+      "ref_node_assert",
+      "test_insights_test",
+      "test_insights_test_assert",
+      "test_insights_test_chat",
+      "test_insights_test_now",
+      "test_insights_test_test"
+    ],
+    "2": [
+      "lib_linq",
+      "lib_linq_crypto",
+      "lib_linq_parseinbound",
+      "lib_linq_sendtext",
+      "lib_linq_trackinbound",
+      "lib_linq_verifywebhook",
+      "ref_node_crypto",
+      "test_server_test",
+      "test_server_test_assert",
+      "test_server_test_boot",
+      "test_server_test_crypto",
+      "test_server_test_fs",
+      "test_server_test_has",
+      "test_server_test_inbound2025",
+      "test_server_test_inbound2026",
+      "test_server_test_os",
+      "test_server_test_path",
+      "test_server_test_sign",
+      "test_server_test_test"
+    ],
+    "3": [
+      "lib_brain",
+      "lib_brain_help",
+      "lib_parse",
+      "lib_parse_clean",
+      "lib_parse_findamounts",
+      "lib_parse_parse",
+      "lib_parse_pickamount",
+      "users_ethanjoseph_desktop_moneydone_lib_insights_inr",
+      "users_ethanjoseph_desktop_moneydone_lib_insights_itemkey",
+      "users_ethanjoseph_desktop_moneydone_lib_insights_itemstats",
+      "users_ethanjoseph_desktop_moneydone_lib_insights_monthkey",
+      "users_ethanjoseph_desktop_moneydone_lib_insights_recurringtotals",
+      "users_ethanjoseph_desktop_moneydone_lib_insights_summary",
+      "users_ethanjoseph_desktop_moneydone_lib_parse_parse"
+    ],
+    "4": [
+      "public_app",
+      "public_app_bubble",
+      "public_app_chart",
+      "public_app_empty",
+      "public_app_form",
+      "public_app_formatinr",
+      "public_app_input",
+      "public_app_messages",
+      "public_app_proof",
+      "public_app_refreshtrend",
+      "public_app_rendertrend",
+      "public_app_send",
+      "public_app_svgnode",
+      "public_app_total"
+    ],
+    "5": [
+      "public_index_chat_simulation",
+      "public_index_companion_page",
+      "public_index_privacy_note",
+      "readme_api_brain",
+      "readme_file_ownership_workflow",
+      "readme_insights_contract",
+      "readme_manual_entry_assumption",
+      "readme_merry_shipmas",
+      "readme_ms_ingest_tracking",
+      "readme_pocket_thread",
+      "readme_recurring_items",
+      "readme_text_commands",
+      "readme_usual_price"
+    ],
+    "6": [
+      "package",
+      "package_dependencies",
+      "package_dependencies_pg",
+      "package_engines",
+      "package_engines_node",
+      "package_name",
+      "package_private",
+      "package_scripts",
+      "package_scripts_start",
+      "package_scripts_test",
+      "package_version",
+      "ref_pg"
+    ],
+    "7": [
+      "github_workflows_test",
+      "github_workflows_test_jobs",
+      "github_workflows_test_jobs_test",
+      "github_workflows_test_name",
+      "github_workflows_test_on",
+      "github_workflows_test_steps_run",
+      "github_workflows_test_steps_uses",
+      "github_workflows_test_steps_with",
+      "github_workflows_test_test_runs_on",
+      "github_workflows_test_test_steps",
+      "github_workflows_test_with_node_version"
+    ],
+    "8": [
+      "api_path",
+      "api_path_server_drain",
+      "api_webhooks_linq",
+      "api_webhooks_linq_server_drain",
+      "server_createapp",
+      "server_createapp_addturn",
+      "server_createapp_background",
+      "server_createapp_onwebhook",
+      "server_createapp_readbody",
+      "server_createapp_respond"
+    ],
+    "9": [
+      "public_index_start_button",
+      "public_index_status_text",
+      "readme_api_health",
+      "readme_api_public_config",
+      "readme_api_webhooks_linq",
+      "readme_group_chat_ignored",
+      "readme_json_store",
+      "readme_linq",
+      "readme_one_live_server",
+      "readme_safety_switches"
+    ],
+    "10": [
+      "lib_nebius",
+      "lib_nebius_createnebius",
+      "lib_nebius_default_base_url",
+      "lib_nebius_removephonenumbers",
+      "ref_node_test",
+      "test_nebius_test",
+      "test_nebius_test_assert",
+      "test_nebius_test_config",
+      "test_nebius_test_test"
+    ],
+    "11": [
+      "vercel",
+      "vercel_api_path_js_maxduration",
+      "vercel_api_webhooks_linq_js_maxduration",
+      "vercel_functions",
+      "vercel_functions_api_path_js",
+      "vercel_functions_api_webhooks_linq_js",
+      "vercel_regions",
+      "vercel_schema"
+    ],
+    "12": [
+      "mcp",
+      "mcp_mcp_server_merry_shipmas"
+    ],
+    "13": [
+      "readme_api_turns"
+    ],
+    "14": [
+      "readme_inr_india_time"
+    ]
+  },
+  "cohesion": {
+    "0": 0.10153846153846154,
+    "1": 0.19523809523809524,
+    "2": 0.11695906432748537,
+    "3": 0.17582417582417584,
+    "4": 0.1978021978021978,
+    "5": 0.19230769230769232,
+    "6": 0.18181818181818182,
+    "7": 0.18181818181818182,
+    "8": 0.28888888888888886,
+    "9": 0.2,
+    "10": 0.2777777777777778,
+    "11": 0.25,
+    "12": 1.0,
+    "13": 1.0,
+    "14": 1.0
+  },
+  "gods": [
+    {
+      "id": "server_createapp",
+      "label": "createApp()",
+      "degree": 14
+    },
+    {
+      "id": "lib_insights_itemstats",
+      "label": "itemStats()",
+      "degree": 8
+    },
+    {
+      "id": "lib_brain_createbrain",
+      "label": "createBrain()",
+      "degree": 8
+    },
+    {
+      "id": "lib_insights_summary",
+      "label": "summary()",
+      "degree": 7
+    },
+    {
+      "id": "lib_brain_createbrain_respond",
+      "label": "respond()",
+      "degree": 7
+    },
+    {
+      "id": "lib_insights_inr",
+      "label": "inr()",
+      "degree": 5
+    },
+    {
+      "id": "lib_insights_itemkey",
+      "label": "itemKey()",
+      "degree": 5
+    },
+    {
+      "id": "lib_insights_recurringtotals",
+      "label": "recurringTotals()",
+      "degree": 5
+    },
+    {
+      "id": "readme_pocket_thread",
+      "label": "Pocket Thread (iMessage money manager)",
+      "degree": 5
+    },
+    {
+      "id": "lib_store_createstore",
+      "label": "createStore()",
+      "degree": 5
+    }
+  ],
+  "surprises": [
+    {
+      "source": "Privacy note: manual entries only",
+      "target": "Manual entries only (no bank connection)",
+      "source_files": [
+        "public/index.html",
+        "README.md"
+      ],
+      "confidence": "INFERRED",
+      "relation": "semantically_similar_to",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; semantically similar concepts with no structural link"
+    },
+    {
+      "source": "Chat simulation card (composer + suggestions, SAFE MODE)",
+      "target": "POST /api/brain (web test, returns reply/intent/simulation)",
+      "source_files": [
+        "public/index.html",
+        "README.md"
+      ],
+      "confidence": "INFERRED",
+      "relation": "shares_data_with",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
+    },
+    {
+      "source": "Text START button (disabled until LINQ_LINE_NUMBER)",
+      "target": "GET /api/public-config (startUrl)",
+      "source_files": [
+        "public/index.html",
+        "README.md"
+      ],
+      "confidence": "INFERRED",
+      "relation": "shares_data_with",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
+    },
+    {
+      "source": "Text START button (disabled until LINQ_LINE_NUMBER)",
+      "target": "Safety switches (REAL_REPLIES_ENABLED, LINQ_API_TOKEN, START opt-in)",
+      "source_files": [
+        "public/index.html",
+        "README.md"
+      ],
+      "confidence": "INFERRED",
+      "relation": "conceptually_related_to",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
+    },
+    {
+      "source": "Status indicator (statusText)",
+      "target": "GET /api/health",
+      "source_files": [
+        "public/index.html",
+        "README.md"
+      ],
+      "confidence": "INFERRED",
+      "relation": "shares_data_with",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

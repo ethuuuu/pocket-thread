@@ -19,7 +19,11 @@
 - The latest chat test showed one send taking about 49 seconds while another completed quickly. Reduced each idempotent send attempt timeout from 15 to 5 seconds to bound retries.
 - Production health reports live replies; an unsigned webhook probe reaches signature validation.
 - Deployed the five-second retry timeout. Production health reports live replies, the webhook route reaches signature validation, and the deployment region is verified as `sin1`.
-- Next: check the delivery time of one fresh non-coffee reply.
+- Added a seven-day spending graph for the isolated browser demo. It never reads real iMessage records.
+- Added an optional Nebius Token Factory intent fallback for unclear text, explicit-amount validation, phone-number removal, a 1.4-second timeout, and live model/latency/throughput proof.
+- Added user disclosure in the companion page and START reply. Added environment templates and mocked integration tests; `npm test` passes (29 tests).
+- Nebius credentials and model ID are not configured in the Vercel project yet, so real token usage and live inference remain unverified.
+- Next: add `NEBIUS_API_KEY`, `NEBIUS_BASE_URL`, and an active `NEBIUS_MODEL_ID` to Vercel Production. Then ask before deploying and verify a live completion.
 
 ## 2026-12-14
 

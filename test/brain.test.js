@@ -85,6 +85,22 @@ test('duplicate delivery of the same event records once', async () => {
   assert.match((await brain.handle({ chatId: 'chat-a', eventId: 'evt-x', text: 'how much on taxi' })).reply, /₹300 this month \(1×\)/);
 });
 
+test('AI intent fallback cannot invent spend amounts or issue control commands', async () => {
+  const store = createStore(null);
+  const brain = createBrain({
+    store,
+    resolveIntent: async text => ({ command: text.includes('pause') ? 'STOP' : 'coffee 500', telemetry: { model: 'mock', latencyMs: 20, tokensPerSec: 10 } }),
+  });
+  const result = await brain.handle({ chatId: 'ai-chat', text: 'Could you record my coffee purchase?' });
+  assert.equal(result.intent, 'unknown');
+  assert.match(result.reply, /couldn't read that/);
+  assert.equal(store.chat('ai-chat').expenses.length, 0);
+  assert.equal(store.chat('ai-chat').started, false);
+  const control = await brain.handle({ chatId: 'ai-chat', text: 'Please pause this subscription for now' });
+  assert.equal(control.intent, 'unknown');
+  assert.equal(store.chat('ai-chat').started, false);
+});
+
 test('records and seen IDs survive a restart', async () => {
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pt-')), 'store.json');
   await setup(file).brain.handle({ chatId: 'c', eventId: 'e1', text: 'chai 20' });

@@ -40,22 +40,24 @@ Plain Node.js 22+ with the `pg` PostgreSQL client for Neon persistence, and no b
 | `lib/brain.js` | `createBrain({store, now})`: one text in, one reply out. Handles dedupe, START/STOP, and the pending "for what?" follow-up | Ethan |
 | `lib/parse.js` | `parse(text)` → `{type, ...}` intent. Pure | Ethan |
 | `lib/store.js` | Local JSON storage plus Neon PostgreSQL storage for per-chat records and seen event IDs | Ethan |
+| `lib/nebius.js` | Bounded Nebius Token Factory fallback for messages the deterministic parser cannot read | Ethan |
 | `lib/insights.js` | Pure money math: `itemKey, inr, itemStats, recurringTotals, summary, monthKey` | Esther |
 | `public/*` | Companion page plus web demo (simulation): `index.html`, `app.js`, `style.css` | Esther |
-| `test/brain.test.js`, `test/server.test.js` | Ethan's tests | Ethan |
+| `test/brain.test.js`, `test/server.test.js`, `test/nebius.test.js` | Ethan's tests | Ethan |
 | `test/insights.test.js` | Esther's tests | Esther |
 | `package.json`, `.github/*`, `.env.example`, agent files | Repo config | Ethan |
 
-Data flow: a Linq webhook reaches `server.js`, which runs `verifyWebhook` then `parseInbound`. Dedupe and the START gate come next, then `brain.handle` (which calls `parse` and `insights`) and `store.save`. The server returns 200 at once, then calls `sendText` (only if live) and `trackInbound` in the background.
+Data flow: a Linq webhook reaches `server.js`, which runs `verifyWebhook` then `parseInbound`. Dedupe and the START gate come next, then `brain.handle` (which calls `parse` and `insights`). If parsing returns `unknown`, an optional bounded Nebius request may resolve intent. The result is validated and saved before the server acknowledges, then `sendText` (only if live) and `trackInbound` run in the background.
 
 Endpoints, which form a contract with the frontend:
 
 | Route | Response |
 |---|---|
-| `GET /api/health` | `{ok, service, mode: "simulation"\|"live-replies", linqConfigured, webhookConfigured, trackingConfigured}` |
+| `GET /api/health` | `{ok, service, mode: "simulation"\|"live-replies", linqConfigured, webhookConfigured, trackingConfigured, nebiusConfigured}` |
 | `GET /api/turns` | `{turns: [{at, source, chat (6-char hash), intent, replied, text: "[redacted]"}]}` (last 5) |
+| `GET /api/demo/spending?chatId=...` | Last 7 days from that browser's isolated simulation chat only |
 | `GET /api/public-config` | `{startUrl}`, an `sms:` link from `LINQ_LINE_NUMBER`, or `null` |
-| `POST /api/brain` | Body `{text, chatId?}`. Returns `{reply, intent, simulation: true}`. Uses a separate in-memory store that never touches real data |
+| `POST /api/brain` | Body `{text, chatId?}`. Returns `{reply, intent, simulation: true, ai}`. Uses an in-memory store that never touches real data. `ai` is live Nebius telemetry or `null` |
 | `POST /api/webhooks/linq` | Linq `message.received` |
 
 Contract rule: **add fields, never rename or remove them.** A breaking change goes in its own PR that both of us review.
@@ -84,29 +86,29 @@ Contract rule: **add fields, never rename or remove them.** A breaking change go
 ## Safety rules (never break these)
 
 - **Secrets** live only in each person's `.env` (template in `.env.example`). Never put them in code, logs, commits, PRs, issues or chat.
-- **Privacy:** never log or send phone numbers or message text. Logs may show error codes and statuses only. `/api/turns` stays redacted.
+- **Privacy:** never log message text or send it to Merry Shipmas tracking. Logs may show error codes and statuses only. `/api/turns` stays redacted. Strip phone numbers before any Nebius request.
+- **Nebius:** only text the built-in parser marks unknown may be sent to the Nebius Token Factory API. Tell users this on the companion page. Never infer an amount; require explicit input values and validate model output through `lib/parse.js`. Keep the API key server-side and show telemetry only from real completions.
 - **Real replies** need all three of `REAL_REPLIES_ENABLED=true`, `LINQ_API_TOKEN` and a chat that sent `START`. Only Ethan runs the live Linq server, because two servers on one webhook would split the records.
 - **Never commit** `data/` (real money records) or `.env`.
 - **No real external actions** (deploys, spending, activating plans, sending messages) unless the person you're working for asks in their own words.
 - **Tests mock Linq and Merry Shipmas.** Tests must never hit the network.
 - Every change to logic gets a test: conversation tests in `test/brain.test.js`, HTTP and Linq tests in `test/server.test.js`, money math in `test/insights.test.js`.
 
-## Status (as of 2026-12-14)
+## Status (as of 2026-12-15)
 
 Done:
 
-- Conversation, parsing, insights and storage, with 20 tests passing.
+- Conversation, parsing, insights and storage, with offline tests.
 - Webhook verification, mocked replies, the START/STOP gate, and both payload versions.
 - Companion page with the web demo and a Text START button.
-- Merry Shipmas project **"Its Right there"**, with version 1 recorded.
+- Merry Shipmas project **Pocket Thread**, with version 2 recorded and Nebius power-up selected.
+- Daily spending graph for isolated browser simulation data, plus a bounded Nebius intent fallback and live inference badge.
 
 Next, in order:
 
-1. **Ethan:** get Linq credentials (event access: https://linqapp.com/s/events/merry-shipmas, or `npx @linqapp/cli`), set up a public HTTPS URL with a tunnel or deploy, and subscribe the webhook to `message.received`. Test real START, log and follow-up in iMessage. Ask before any deploy.
-2. **Ethan:** paste the Merry Shipmas tracking snippet (Merry Shipmas → My Project → Connect your app) into `lib/linq.js#trackInbound`. Keep `MS_INGEST_KEY` server-side, send only the hashed sender with `channel: "linq"`, and make sure a tracking failure never blocks a reply.
-3. **Esther:** the companion page can add the Merry Shipmas visitor counter tag (`<script defer src="https://app.merryshipmas.com/u.js" data-project="its-right-there"></script>`), but only when the builder asks.
-4. **Both:** read the feedback notes in the Merry Shipmas inbox and ship version 2 in answer to them.
-5. **Before final submission:** remove the agent files (below). The final submit is pressed by a human on the web.
+1. **Ethan:** add `NEBIUS_API_KEY`, `NEBIUS_BASE_URL`, and an active `NEBIUS_MODEL_ID` in Vercel Production. Then ask before deploying and verify live inference telemetry and token usage.
+2. **Ethan:** get feedback on the web and ask other builders to test Pocket Thread; make one change in response and record a new version.
+3. **Before final submission:** save the public repo link and required learning answer. The final submit is pressed by a human on the web.
 
 Check the dates with Merry Shipmas (`ms_next_step`) rather than trusting this file. As of 2026-12-14 the tools said: gallery opens Wed 16 Dec, 22:30 IST, and submissions close Sun 20 Dec, 13:29 IST.
 

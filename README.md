@@ -25,17 +25,17 @@ Commands: `coffee 240`, `spent ₹1,200 on groceries`, `coffee again`, `salary 8
 
 - Amounts are typed by the user. There's no bank connection.
 - The currency is ₹ and months follow India time (`MONEY_TZ`).
-- Data sits in one JSON file (`data/store.json`, file mode 0600) for a single server process.
+- Production data sits in Neon Postgres. Local development uses `data/store.json` (file mode 0600) when `DATABASE_URL` is absent.
 - Group chats are ignored so a personal money log is never shown to other people.
 
 ## Run
 
 ```bash
-npm test         # 20 offline tests; Linq and Merry Shipmas are mocked
+  npm test         # offline tests; Linq, Nebius, and Merry Shipmas are mocked
 npm start        # http://localhost:3000, local web demo + companion page
 ```
 
-Needs Node 22+ and has no dependencies.
+Needs Node 22+ and npm dependencies from `package.json`.
 
 ## Endpoints
 
@@ -44,8 +44,11 @@ Needs Node 22+ and has no dependencies.
 | `GET /` | Companion page: web demo (simulation) + **Text START** button |
 | `GET /api/health` | Status and which credentials are configured (never their values) |
 | `GET /api/turns` | Last 5 turns, redacted (hashed chat tag + intent, no text or numbers) |
-| `POST /api/brain` | Web test `{ "text": "coffee 240", "chatId": "optional" }`, in-memory and separate from real iMessage data |
+| `POST /api/brain` | Web test `{ "text": "coffee 240", "chatId": "optional" }`, in-memory and separate from real iMessage data. Unclear intent may use Nebius Token Factory. |
+| `GET /api/demo/spending?chatId=...` | Last seven days of simulated spending for that browser demo only |
 | `POST /api/webhooks/linq` | Linq `message.received` webhook (Standard Webhooks signature, 5 min replay window, deduped by `event_id`) |
+
+Nebius receives a message only when the built-in parser cannot read it and the server has all three `NEBIUS_API_KEY`, `NEBIUS_BASE_URL`, and `NEBIUS_MODEL_ID` values. The model cannot add an amount to a spend. The API response reports the live model, latency, and token throughput when inference succeeds. Real chat records never appear in the demo graph.
 
 ## Safety switches
 
@@ -62,6 +65,7 @@ Logs never contain phone numbers, message text or chat IDs.
 Copy `.env.example` to `.env` and fill it in on the server only:
 
 - `LINQ_API_TOKEN`, `LINQ_WEBHOOK_SECRET`, `LINQ_LINE_NUMBER`: get these from the Linq dashboard or `npx @linqapp/cli`. Merry Shipmas access: https://linqapp.com/s/events/merry-shipmas (11 Dec 2026 to 1 Jan 2027, Pacific time). Point the webhook subscription at `https://<public-url>/api/webhooks/linq` for `message.received`.
+- `NEBIUS_API_KEY`, `NEBIUS_BASE_URL`, `NEBIUS_MODEL_ID`: use a current active model from Nebius Token Factory. Set these on the server only; never put the key in browser code.
 - `MS_INGEST_KEY`, `MS_INGEST_URL`: get these from Merry Shipmas → My Project → Connect your app. `lib/linq.js#trackInbound` is a placeholder until the real snippet is pasted in. Keep the hashed sender and `channel: "linq"`, and never send a phone number or message text.
 - A public HTTPS URL for the webhook (a tunnel or a deploy). Not done yet.
 

@@ -31,11 +31,19 @@ async function boot(envOverrides = {}, { trackingFails = false, store } = {}) {
     MS_INGEST_KEY: 'ms-test-key', MS_INGEST_URL: 'https://ingest.invalid/track',
     DATA_FILE: path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pt-')), 'store.json'), ...envOverrides,
   };
-  const sent = [], tracked = [], logs = [];
+  const sent = [], tracked = [], logs = [], nebiusCalls = [];
   const realFetch = globalThis.fetch, realErr = console.error, realLog = console.log;
   globalThis.fetch = async (url, init) => {
     if (String(url).startsWith('http://127.0.0.1')) return realFetch(url, init);
     if (String(url).includes('ingest.invalid')) { tracked.push(init.body); if (trackingFails) throw new Error('network down'); return new Response('{}'); }
+    if (String(url).includes('api.tokenfactory.nebius.com')) {
+      nebiusCalls.push(JSON.parse(init.body));
+      return new Response(JSON.stringify({
+        model: 'mock-open-model',
+        choices: [{ message: { content: '{"command":"how much on lunch?"}' } }],
+        usage: { completion_tokens: 12 },
+      }));
+    }
     sent.push({ url: String(url), headers: init.headers, body: JSON.parse(init.body) });
     return new Response('{}', { status: 200 });
   };
@@ -50,7 +58,7 @@ async function boot(envOverrides = {}, { trackingFails = false, store } = {}) {
     return { status: res.status, json: await res.json() };
   };
   const close = () => { globalThis.fetch = realFetch; console.error = realErr; console.log = realLog; app.server.close(); };
-  return { base, post, sent, tracked, logs, close, realFetch };
+  return { base, post, sent, tracked, logs, nebiusCalls, close, realFetch };
 }
 
 test('verified iMessage conversation: START, log, follow-up, all replied through mocked Linq', async t => {
@@ -101,6 +109,36 @@ test('separate iMessage chats are isolated', async t => {
   await s.post(inbound2026('how much on rent?', 'b2', 'chat-B'));
   assert.match(s.sent.at(-1).body.message.parts[0].value, /no rent expenses/);
   assert.deepEqual(s.sent.at(-1).body.to, [PHONE]);
+});
+
+test('demo uses Nebius only for unclear text and returns live model telemetry', async t => {
+  const s = await boot({ NEBIUS_API_KEY: 'test-key', NEBIUS_BASE_URL: 'https://api.tokenfactory.nebius.com/v1', NEBIUS_MODEL_ID: 'configured-open-model' });
+  t.after(s.close);
+  const start = await s.realFetch(`${s.base}/api/brain`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: 'START' }),
+  });
+  assert.match((await start.json()).reply, /Nebius Token Factory/);
+  const chatId = 'b-chart123';
+  const log = await s.realFetch(`${s.base}/api/brain`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chatId, text: 'coffee 240' }),
+  });
+  assert.match((await log.json()).reply, /Logged ₹240 for coffee/);
+  assert.equal(s.nebiusCalls.length, 0);
+
+  const question = await s.realFetch(`${s.base}/api/brain`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chatId, text: 'Could you check the lunch total for me?' }),
+  });
+  const answer = await question.json();
+  assert.equal(answer.intent, 'total');
+  assert.equal(answer.ai.model, 'mock-open-model');
+  assert.ok(answer.ai.latencyMs >= 0);
+  assert.equal(s.nebiusCalls.length, 1);
+
+  const graph = await s.realFetch(`${s.base}/api/demo/spending?chatId=${chatId}`);
+  const trend = await graph.json();
+  assert.equal(trend.totals.length, 7);
+  assert.equal(trend.totals.reduce((sum, amount) => sum + amount, 0), 240);
+  assert.deepEqual(trend.totals.slice(0, 6), [0, 0, 0, 0, 0, 0]);
 });
 
 test('bad, stale, and unsigned webhooks are rejected and nothing is sent', async t => {
